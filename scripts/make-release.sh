@@ -1,64 +1,64 @@
 #!/bin/bash
-# Build SortFootage-<version>.zip for a macOS-friendly double-click install.
+# Build DJIClipOrganizer-<version>.zip for a macOS-friendly double-click install.
 # Prefers ditto -c -k --keepParent when available (macOS), omitting resource
 # forks and extended attributes so a quarantine or provenance flag from the
 # build machine is not packed. On other systems it falls back to zip(1) or
-# Python's zipfile module. Default output is /workspace/footage-sorter-dist,
-# or a footage-sorter-dist folder next to this repository, never a folder
+# Python's zipfile module. Default output is /workspace/dji-clip-organizer-dist,
+# or a dji-clip-organizer-dist folder next to this repository, never a folder
 # named dist or build.
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 version="$(
-  python3 - "$root/src/sort_footage.py" <<'PY'
+  python3 - "$root/src/dji_clip_organizer.py" <<'PY'
 import re, sys
 text = open(sys.argv[1], encoding="utf-8").read()
 match = re.search(r'^VERSION\s*=\s*"([^"]+)"', text, re.M)
 if not match:
-    raise SystemExit("Could not read VERSION from sort_footage.py")
+    raise SystemExit("Could not read VERSION from dji_clip_organizer.py")
 print(match.group(1))
 PY
 )"
 
 default_out=""
-if [[ -d /workspace/footage-sorter-dist || -w /workspace ]]; then
-  default_out="/workspace/footage-sorter-dist"
+if [[ -d /workspace/dji-clip-organizer-dist || -w /workspace ]]; then
+  default_out="/workspace/dji-clip-organizer-dist"
 else
-  default_out="$(cd "$root/.." && pwd)/footage-sorter-dist"
+  default_out="$(cd "$root/.." && pwd)/dji-clip-organizer-dist"
 fi
-OUT_DIR="${FOOTAGE_SORTER_DIST:-$default_out}"
+OUT_DIR="${DJI_CLIP_ORGANIZER_DIST:-${FOOTAGE_SORTER_DIST:-$default_out}}"
 mkdir -p "$OUT_DIR"
 OUT_DIR="$(cd "$OUT_DIR" && pwd)"
 
-name="SortFootage-${version}"
+name="DJIClipOrganizer-${version}"
 stage="${OUT_DIR}/.stage-${name}"
 payload="${stage}/${name}"
 rm -rf "$stage"
 mkdir -p "$payload/payload"
 
-cp "$root/Install Sort Footage.command" "$payload/"
-cp "$root/Uninstall Sort Footage.command" "$payload/"
+cp "$root/Install DJI Clip Organizer.command" "$payload/"
+cp "$root/Uninstall DJI Clip Organizer.command" "$payload/"
 cp "$root/install.sh" "$payload/"
 cp "$root/uninstall.sh" "$payload/"
 cp "$root/LICENSE" "$payload/"
 cp "$root/packaging/README.txt" "$payload/README.txt"
-cp "$root/src/sort_footage.py" "$payload/payload/sort_footage.py"
+cp "$root/src/dji_clip_organizer.py" "$payload/payload/dji_clip_organizer.py"
 
 # Bundled ExifTool and the Finder workflow.
 if command -v ditto >/dev/null 2>&1; then
   ditto "$root/vendor/exiftool" "$payload/payload/exiftool"
-  ditto "$root/workflow/Sort Footage.workflow" "$payload/payload/Sort Footage.workflow"
+  ditto "$root/workflow/DJI Clip Organizer.workflow" "$payload/payload/DJI Clip Organizer.workflow"
 else
   cp -R "$root/vendor/exiftool" "$payload/payload/exiftool"
-  cp -R "$root/workflow/Sort Footage.workflow" "$payload/payload/Sort Footage.workflow"
+  cp -R "$root/workflow/DJI Clip Organizer.workflow" "$payload/payload/DJI Clip Organizer.workflow"
 fi
 
-chmod +x "$payload/Install Sort Footage.command"
-chmod +x "$payload/Uninstall Sort Footage.command"
+chmod +x "$payload/Install DJI Clip Organizer.command"
+chmod +x "$payload/Uninstall DJI Clip Organizer.command"
 chmod +x "$payload/install.sh"
 chmod +x "$payload/uninstall.sh"
-chmod +x "$payload/payload/sort_footage.py"
+chmod +x "$payload/payload/dji_clip_organizer.py"
 chmod +x "$payload/payload/exiftool/exiftool"
 
 # Keep the zip tidy.
@@ -75,7 +75,7 @@ fi
 zip_path="${OUT_DIR}/${name}.zip"
 rm -f "$zip_path"
 
-# ditto --keepParent puts SortFootage-<version>/ at the top of the zip.
+# ditto --keepParent puts DJIClipOrganizer-<version>/ at the top of the zip.
 if command -v ditto >/dev/null 2>&1; then
   (cd "$stage" && ditto -c -k --keepParent --norsrc --noextattr "$name" "$zip_path")
 elif command -v zip >/dev/null 2>&1; then

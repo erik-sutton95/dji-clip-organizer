@@ -7,24 +7,24 @@
 	<key>CFBundleExecutable</key>
 	<string></string>
 	<key>CFBundleIdentifier</key>
-	<string>com.footagesorter.sort-footage</string>
+	<string>com.dji-clip-organizer.quick-action</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>Sort Footage</string>
+	<string>DJI Clip Organizer</string>
 	<key>CFBundlePackageType</key>
 	<string>BNDL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.0</string>
+	<string>1.1</string>
 	<key>CFBundleVersion</key>
-	<string>1</string>
+	<string>2</string>
 	<key>NSServices</key>
 	<array>
 		<dict>
 			<key>NSMenuItem</key>
 			<dict>
 				<key>default</key>
-				<string>Sort Footage</string>
+				<string>DJI Clip Organizer</string>
 			</dict>
 			<key>NSMessage</key>
 			<string>runWorkflowAsService</string>

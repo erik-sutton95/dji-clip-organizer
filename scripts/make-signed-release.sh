@@ -1,7 +1,7 @@
 #!/bin/bash
-# Build SortFootage-<version>.pkg, a per-user macOS Installer package that
+# Build DJIClipOrganizer-<version>.pkg, a per-user macOS Installer package that
 # matches install.sh (Quick Action in ~/Library/Services, script and bundled
-# ExifTool in ~/Library/Scripts/FootageSorter).
+# ExifTool in ~/Library/Scripts/DJIClipOrganizer).
 #
 # Default (once the Developer ID certificates and notarytool profile exist):
 #   ./scripts/make-signed-release.sh
@@ -16,7 +16,7 @@
 #
 # Test a package without signing or notarizing (safe to inspect, do not
 # install into a real home folder):
-#   FOOTAGE_SORTER_DIST=/tmp/footage-sorter-pkg-test ./scripts/make-signed-release.sh --unsigned
+#   FOOTAGE_SORTER_DIST=/tmp/dji-clip-organizer-pkg-test ./scripts/make-signed-release.sh --unsigned
 #
 # Environment:
 #   FOOTAGE_SORTER_DIST              Output directory
@@ -37,7 +37,7 @@ usage() {
   cat <<'USAGE'
 Usage: make-signed-release.sh [--unsigned] [--skip-notarize] [--help]
 
-Build SortFootage-<version>.pkg for a per-user install that matches
+Build DJIClipOrganizer-<version>.pkg for a per-user install that matches
 install.sh. The default path signs with Developer ID Installer, submits
 with notarytool (keychain profile noterizedapps), and staples the ticket.
 
@@ -45,8 +45,8 @@ with notarytool (keychain profile noterizedapps), and staples the ticket.
   --skip-notarize   Sign but do not submit to Apple or staple
   --help            Show this help
 
-Default output is a footage-sorter-dist folder next to this repository,
-or /workspace/footage-sorter-dist when that path exists. Override with
+Default output is a dji-clip-organizer-dist folder next to this repository,
+or /workspace/dji-clip-organizer-dist when that path exists. Override with
 FOOTAGE_SORTER_DIST.
 USAGE
 }
@@ -87,32 +87,32 @@ done
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 version="$(
-  python3 - "$root/src/sort_footage.py" <<'PY'
+  python3 - "$root/src/dji_clip_organizer.py" <<'PY'
 import re, sys
 text = open(sys.argv[1], encoding="utf-8").read()
 match = re.search(r'^VERSION\s*=\s*"([^"]+)"', text, re.M)
 if not match:
-    raise SystemExit("Could not read VERSION from sort_footage.py")
+    raise SystemExit("Could not read VERSION from dji_clip_organizer.py")
 print(match.group(1))
 PY
 )"
 
-identifier="com.footagesorter.sort-footage"
+identifier="com.dji-clip-organizer"
 default_installer_id="Developer ID Installer: Erik Sutton (4V4EGQ6LZA)"
 default_app_id="Developer ID Application: Erik Sutton (4V4EGQ6LZA)"
 notary_profile="${NOTARY_PROFILE:-${FOOTAGE_SORTER_NOTARY_PROFILE:-noterizedapps}}"
 
 default_out=""
-if [[ -d /workspace/footage-sorter-dist || -w /workspace ]]; then
-  default_out="/workspace/footage-sorter-dist"
+if [[ -d /workspace/dji-clip-organizer-dist || -w /workspace ]]; then
+  default_out="/workspace/dji-clip-organizer-dist"
 else
-  default_out="$(cd "$root/.." && pwd)/footage-sorter-dist"
+  default_out="$(cd "$root/.." && pwd)/dji-clip-organizer-dist"
 fi
-OUT_DIR="${FOOTAGE_SORTER_DIST:-$default_out}"
+OUT_DIR="${DJI_CLIP_ORGANIZER_DIST:-${FOOTAGE_SORTER_DIST:-$default_out}}"
 mkdir -p "$OUT_DIR"
 OUT_DIR="$(cd "$OUT_DIR" && pwd)"
 
-name="SortFootage-${version}"
+name="DJIClipOrganizer-${version}"
 stage="${OUT_DIR}/.stage-pkg-${name}"
 payload="${stage}/payload"
 scripts_dir="${stage}/scripts"
@@ -125,7 +125,7 @@ cleanup_stage() {
 }
 
 rm -rf "$stage"
-mkdir -p "$payload/Library/Scripts/FootageSorter"
+mkdir -p "$payload/Library/Scripts/DJIClipOrganizer"
 mkdir -p "$payload/Library/Services"
 mkdir -p "$scripts_dir"
 mkdir -p "$resources"
@@ -142,11 +142,11 @@ copy_tree() {
   fi
 }
 
-cp "$root/src/sort_footage.py" "$payload/Library/Scripts/FootageSorter/sort_footage.py"
-copy_tree "$root/vendor/exiftool" "$payload/Library/Scripts/FootageSorter/exiftool"
-copy_tree "$root/workflow/Sort Footage.workflow" "$payload/Library/Services/Sort Footage.workflow"
-chmod +x "$payload/Library/Scripts/FootageSorter/sort_footage.py"
-chmod +x "$payload/Library/Scripts/FootageSorter/exiftool/exiftool"
+cp "$root/src/dji_clip_organizer.py" "$payload/Library/Scripts/DJIClipOrganizer/dji_clip_organizer.py"
+copy_tree "$root/vendor/exiftool" "$payload/Library/Scripts/DJIClipOrganizer/exiftool"
+copy_tree "$root/workflow/DJI Clip Organizer.workflow" "$payload/Library/Services/DJI Clip Organizer.workflow"
+chmod +x "$payload/Library/Scripts/DJIClipOrganizer/dji_clip_organizer.py"
+chmod +x "$payload/Library/Scripts/DJIClipOrganizer/exiftool/exiftool"
 
 # exiftool.path is written by postinstall so it can use the real home path.
 cp "$root/packaging/pkg/postinstall" "$scripts_dir/postinstall"
@@ -260,8 +260,8 @@ dist_xml="${stage}/distribution.xml"
 cat > "$dist_xml" <<DIST
 <?xml version="1.0" encoding="utf-8"?>
 <installer-gui-script minSpecVersion="2">
-    <title>Sort Footage</title>
-    <organization>com.footagesorter</organization>
+    <title>DJI Clip Organizer</title>
+    <organization>com.dji-clip-organizer</organization>
     <domains enable_anywhere="false" enable_currentUserHome="true" enable_localSystem="false"/>
     <options customize="never" require-scripts="false" hostArchitectures="arm64,x86_64"/>
     <welcome file="welcome.txt"/>
@@ -311,13 +311,13 @@ if [[ "$UNSIGNED" -eq 0 && -n "$APP_ID" ]] && command -v codesign >/dev/null 2>&
   mkdir -p "$zip_stage"
   # Reuse the zip layout from make-release.sh by copying into a temp tree,
   # signing the .command files, and packing.
-  FOOTAGE_SORTER_DIST="$zip_stage" "$root/scripts/make-release.sh"
+  DJI_CLIP_ORGANIZER_DIST="$zip_stage" FOOTAGE_SORTER_DIST="$zip_stage" "$root/scripts/make-release.sh"
   unzip_dir="${stage}/zip-unpack"
   rm -rf "$unzip_dir"
   mkdir -p "$unzip_dir"
   ditto -x -k "${zip_stage}/${name}.zip" "$unzip_dir"
-  install_cmd="${unzip_dir}/${name}/Install Sort Footage.command"
-  uninstall_cmd="${unzip_dir}/${name}/Uninstall Sort Footage.command"
+  install_cmd="${unzip_dir}/${name}/Install DJI Clip Organizer.command"
+  uninstall_cmd="${unzip_dir}/${name}/Uninstall DJI Clip Organizer.command"
   if [[ -f "$install_cmd" ]]; then
     codesign --force --sign "$APP_ID" --options runtime --timestamp \
       --identifier "${identifier}.install" "$install_cmd"
@@ -328,7 +328,9 @@ if [[ "$UNSIGNED" -eq 0 && -n "$APP_ID" ]] && command -v codesign >/dev/null 2>&
   fi
   signed_zip="${OUT_DIR}/${name}.zip"
   rm -f "$signed_zip"
-  (cd "$unzip_dir" && ditto -c -k --keepParent --norsrc --noextattr "$name" "$signed_zip")
+  # Keep extended attributes so Developer ID signatures on the .command
+  # files survive the zip. --noextattr would strip them.
+  (cd "$unzip_dir" && ditto -c -k --keepParent --norsrc "$name" "$signed_zip")
   echo "Wrote signed zip $signed_zip"
 elif [[ "$UNSIGNED" -eq 0 ]]; then
   true

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Double-click uninstaller for Sort Footage. Opens in Terminal on macOS.
+# Double-click uninstaller for DJI Clip Organizer. Opens in Terminal on macOS.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 cd "$here"
@@ -7,10 +7,10 @@ cd "$here"
 show_error() {
   local message="$1"
   echo "Error: $message" >&2
-  if [[ -z "${FOOTAGE_SORTER_NO_DIALOG:-}" && -x /usr/bin/osascript ]]; then
+  if [[ -z "${DJI_CLIP_ORGANIZER_NO_DIALOG:-${FOOTAGE_SORTER_NO_DIALOG:-}}" && -x /usr/bin/osascript ]]; then
     /usr/bin/osascript - "$message" <<'APPLESCRIPT' >/dev/null || true
 on run argv
-  display alert "Sort Footage" message (item 1 of argv) as critical buttons {"OK"} default button "OK"
+  display alert "DJI Clip Organizer" message (item 1 of argv) as critical buttons {"OK"} default button "OK"
 end run
 APPLESCRIPT
   fi
@@ -23,4 +23,4 @@ fi
 if [[ -f "$here/payload/uninstall.sh" ]]; then
   exec bash "$here/payload/uninstall.sh" --gui
 fi
-show_error "Could not find uninstall.sh next to this uninstaller. Unzip the official Sort Footage folder and try again."
+show_error "Could not find uninstall.sh next to this uninstaller. Unzip the official DJI Clip Organizer folder and try again."

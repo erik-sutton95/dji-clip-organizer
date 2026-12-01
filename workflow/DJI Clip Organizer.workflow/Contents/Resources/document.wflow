@@ -60,9 +60,9 @@
 				<dict>
 					<key>COMMAND_STRING</key>
 					<string>set -euo pipefail
-SCRIPT="$HOME/Library/Scripts/FootageSorter/sort_footage.py"
+SCRIPT="$HOME/Library/Scripts/DJIClipOrganizer/dji_clip_organizer.py"
 if [[ ! -f "$SCRIPT" ]]; then
-  /usr/bin/osascript -e 'display alert "Sort Footage" message "The sorter script is missing. Run Install Sort Footage again, or place sort_footage.py in ~/Library/Scripts/FootageSorter/." as critical buttons {"OK"} default button "OK"'
+  /usr/bin/osascript -e 'display alert "DJI Clip Organizer" message "The organizer script is missing. Run Install DJI Clip Organizer again, or place dji_clip_organizer.py in ~/Library/Scripts/DJIClipOrganizer/." as critical buttons {"OK"} default button "OK"'
   exit 1
 fi
 /usr/bin/python3 "$SCRIPT" "$@"

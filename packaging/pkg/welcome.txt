@@ -1,10 +1,11 @@
-Sort Footage
+DJI Clip Organizer
 
-This package installs a Finder Quick Action that organizes camera clips
-you drop into a dump folder.
+This package installs a Finder Quick Action that organizes DJI camera
+clips you drop into a dump folder.
 
 It includes a bundled copy of ExifTool. You do not need Terminal,
 Homebrew, or a separate ExifTool install.
 
 The files are installed only for your user account, in your home
-Library folder.
+Library folder. If you previously installed Sort Footage, that Quick
+Action is removed automatically so Finder shows only this one.

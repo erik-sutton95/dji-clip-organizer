@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unit tests for Sort Footage helpers that do not need ExifTool."""
+"""Unit tests for DJI Clip Organizer helpers that do not need ExifTool."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-import sort_footage as sf  # noqa: E402
+import dji_clip_organizer as sf  # noqa: E402
 
 
 class FpsFolderTests(unittest.TestCase):
@@ -120,6 +120,20 @@ class ClassifyTests(unittest.TestCase):
 
 
 class ExiftoolLookupTests(unittest.TestCase):
+    def _clear_exiftool_env(self):
+        saved = {
+            key: sf.os.environ.pop(key, None)
+            for key in ("DJI_CLIP_ORGANIZER_EXIFTOOL", "FOOTAGE_SORTER_EXIFTOOL")
+        }
+        return saved
+
+    def _restore_exiftool_env(self, saved):
+        for key, value in saved.items():
+            if value is None:
+                sf.os.environ.pop(key, None)
+            else:
+                sf.os.environ[key] = value
+
     def test_env_var_wins_over_bundled_copy(self):
         with tempfile.TemporaryDirectory() as raw:
             base = Path(raw)
@@ -130,15 +144,29 @@ class ExiftoolLookupTests(unittest.TestCase):
             other = base / "custom-exiftool"
             other.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
             other.chmod(0o755)
-            old = sf.os.environ.get("FOOTAGE_SORTER_EXIFTOOL")
+            saved = self._clear_exiftool_env()
+            try:
+                sf.os.environ["DJI_CLIP_ORGANIZER_EXIFTOOL"] = str(other)
+                self.assertEqual(sf.find_exiftool(script_dir=base), str(other))
+            finally:
+                self._restore_exiftool_env(saved)
+
+    def test_legacy_env_var_is_still_honored(self):
+        with tempfile.TemporaryDirectory() as raw:
+            base = Path(raw)
+            bundled = base / "exiftool" / "exiftool"
+            bundled.parent.mkdir()
+            bundled.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+            bundled.chmod(0o755)
+            other = base / "custom-exiftool"
+            other.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+            other.chmod(0o755)
+            saved = self._clear_exiftool_env()
             try:
                 sf.os.environ["FOOTAGE_SORTER_EXIFTOOL"] = str(other)
                 self.assertEqual(sf.find_exiftool(script_dir=base), str(other))
             finally:
-                if old is None:
-                    sf.os.environ.pop("FOOTAGE_SORTER_EXIFTOOL", None)
-                else:
-                    sf.os.environ["FOOTAGE_SORTER_EXIFTOOL"] = old
+                self._restore_exiftool_env(saved)
 
     def test_bundled_copy_is_found_next_to_script(self):
         with tempfile.TemporaryDirectory() as raw:
@@ -147,12 +175,11 @@ class ExiftoolLookupTests(unittest.TestCase):
             bundled.parent.mkdir()
             bundled.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
             bundled.chmod(0o755)
-            old = sf.os.environ.pop("FOOTAGE_SORTER_EXIFTOOL", None)
+            saved = self._clear_exiftool_env()
             try:
                 self.assertEqual(sf.find_exiftool(script_dir=base), str(bundled))
             finally:
-                if old is not None:
-                    sf.os.environ["FOOTAGE_SORTER_EXIFTOOL"] = old
+                self._restore_exiftool_env(saved)
 
 
 if __name__ == "__main__":

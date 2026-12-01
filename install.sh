@@ -1,16 +1,18 @@
 #!/bin/bash
-# Install Sort Footage into the current user's Library folder.
+# Install DJI Clip Organizer into the current user's Library folder.
 # Safe to run more than once. Use --gui for the double-click installer dialogs.
+# Also removes a previous Sort Footage install so Finder does not show both.
 set -euo pipefail
 
 usage() {
   cat <<'USAGE'
 Usage: install.sh [--gui] [--help]
 
-Installs the Sort Footage Finder Quick Action, the sorter script, and the
-bundled copy of ExifTool into your home Library folder.
+Installs the DJI Clip Organizer Finder Quick Action, the organizer script,
+and the bundled copy of ExifTool into your home Library folder. A previous
+Sort Footage install in this account is removed at the same time.
 
-  --gui    Show macOS dialogs (used by Install Sort Footage.command)
+  --gui    Show macOS dialogs (used by Install DJI Clip Organizer.command)
   --help   Show this help
 USAGE
 }
@@ -33,6 +35,10 @@ done
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
+dialogs_allowed() {
+  [[ "$GUI" == "1" && -z "${DJI_CLIP_ORGANIZER_NO_DIALOG:-${FOOTAGE_SORTER_NO_DIALOG:-}}" && -x /usr/bin/osascript ]]
+}
+
 die() {
   local message="$1"
   echo "Error: $message" >&2
@@ -42,10 +48,10 @@ die() {
 
 gui_alert() {
   local message="$1"
-  if [[ "$GUI" == "1" && -z "${FOOTAGE_SORTER_NO_DIALOG:-}" && -x /usr/bin/osascript ]]; then
+  if dialogs_allowed; then
     /usr/bin/osascript - "$message" <<'APPLESCRIPT' >/dev/null || true
 on run argv
-  display alert "Sort Footage" message (item 1 of argv) as critical buttons {"OK"} default button "OK"
+  display alert "DJI Clip Organizer" message (item 1 of argv) as critical buttons {"OK"} default button "OK"
 end run
 APPLESCRIPT
   fi
@@ -54,10 +60,10 @@ APPLESCRIPT
 show_success() {
   local message="$1"
   echo "$message"
-  if [[ "$GUI" == "1" && -z "${FOOTAGE_SORTER_NO_DIALOG:-}" && -x /usr/bin/osascript ]]; then
+  if dialogs_allowed; then
     /usr/bin/osascript - "$message" <<'APPLESCRIPT' >/dev/null || true
 on run argv
-  display dialog (item 1 of argv) buttons {"OK"} default button "OK" with title "Sort Footage"
+  display dialog (item 1 of argv) buttons {"OK"} default button "OK" with title "DJI Clip Organizer"
 end run
 APPLESCRIPT
   fi
@@ -65,22 +71,22 @@ APPLESCRIPT
 
 find_sources() {
   local root="$1"
-  if [[ -f "$root/src/sort_footage.py" && -d "$root/vendor/exiftool" && -d "$root/workflow/Sort Footage.workflow" ]]; then
-    SRC_SCRIPT="$root/src/sort_footage.py"
+  if [[ -f "$root/src/dji_clip_organizer.py" && -d "$root/vendor/exiftool" && -d "$root/workflow/DJI Clip Organizer.workflow" ]]; then
+    SRC_SCRIPT="$root/src/dji_clip_organizer.py"
     SRC_EXIF="$root/vendor/exiftool"
-    SRC_WF="$root/workflow/Sort Footage.workflow"
+    SRC_WF="$root/workflow/DJI Clip Organizer.workflow"
     return 0
   fi
-  if [[ -f "$root/payload/sort_footage.py" && -d "$root/payload/exiftool" && -d "$root/payload/Sort Footage.workflow" ]]; then
-    SRC_SCRIPT="$root/payload/sort_footage.py"
+  if [[ -f "$root/payload/dji_clip_organizer.py" && -d "$root/payload/exiftool" && -d "$root/payload/DJI Clip Organizer.workflow" ]]; then
+    SRC_SCRIPT="$root/payload/dji_clip_organizer.py"
     SRC_EXIF="$root/payload/exiftool"
-    SRC_WF="$root/payload/Sort Footage.workflow"
+    SRC_WF="$root/payload/DJI Clip Organizer.workflow"
     return 0
   fi
-  if [[ -f "$root/sort_footage.py" && -d "$root/exiftool" && -d "$root/Sort Footage.workflow" ]]; then
-    SRC_SCRIPT="$root/sort_footage.py"
+  if [[ -f "$root/dji_clip_organizer.py" && -d "$root/exiftool" && -d "$root/DJI Clip Organizer.workflow" ]]; then
+    SRC_SCRIPT="$root/dji_clip_organizer.py"
     SRC_EXIF="$root/exiftool"
-    SRC_WF="$root/Sort Footage.workflow"
+    SRC_WF="$root/DJI Clip Organizer.workflow"
     return 0
   fi
   return 1
@@ -89,12 +95,12 @@ find_sources() {
 if ! find_sources "$here"; then
   # When install.sh lives in payload/ of a release zip.
   if ! find_sources "$(cd "$here/.." && pwd)"; then
-    die "Could not find the Sort Footage payload next to install.sh."
+    die "Could not find the DJI Clip Organizer payload next to install.sh."
   fi
 fi
 
 if [[ "$(uname -s)" != "Darwin" ]]; then
-  die "Sort Footage can only be installed on macOS."
+  die "DJI Clip Organizer can only be installed on macOS."
 fi
 
 if [[ ! -x /usr/bin/python3 ]]; then
@@ -106,17 +112,19 @@ if ! /usr/bin/python3 -c 'import sys; raise SystemExit(0 if sys.version_info >= 
 fi
 
 if [[ ! -f "$SRC_EXIF/exiftool" ]]; then
-  die "The bundled ExifTool is missing. Download the official Sort Footage zip and run the installer again, or install ExifTool yourself (for example: brew install exiftool) and re-run this script."
+  die "The bundled ExifTool is missing. Download the official DJI Clip Organizer zip and run the installer again, or install ExifTool yourself (for example: brew install exiftool) and re-run this script."
 fi
 chmod +x "$SRC_EXIF/exiftool" || true
 
 # Prefer the bundled copy we are about to install. PATH and Homebrew copies
 # remain available at runtime if the bundle is later removed.
-DEST_BASE="${HOME}/Library/Scripts/FootageSorter"
-DEST_SCRIPT="${DEST_BASE}/sort_footage.py"
+DEST_BASE="${HOME}/Library/Scripts/DJIClipOrganizer"
+DEST_SCRIPT="${DEST_BASE}/dji_clip_organizer.py"
 DEST_EXIF="${DEST_BASE}/exiftool"
-DEST_WF="${HOME}/Library/Services/Sort Footage.workflow"
+DEST_WF="${HOME}/Library/Services/DJI Clip Organizer.workflow"
 DEST_CONFIG="${DEST_BASE}/exiftool.path"
+LEGACY_BASE="${HOME}/Library/Scripts/FootageSorter"
+LEGACY_WF="${HOME}/Library/Services/Sort Footage.workflow"
 
 mkdir -p "$DEST_BASE"
 mkdir -p "${HOME}/Library/Services"
@@ -156,8 +164,9 @@ fi
 
 umask 022
 cat > "$DEST_CONFIG" <<CFG
-# Path chosen by the Sort Footage installer.
-# Override at runtime with the FOOTAGE_SORTER_EXIFTOOL environment variable.
+# Path chosen by the DJI Clip Organizer installer.
+# Override at runtime with the DJI_CLIP_ORGANIZER_EXIFTOOL environment
+# variable, or the legacy FOOTAGE_SORTER_EXIFTOOL variable.
 $RESOLVED_EXIF
 CFG
 
@@ -175,12 +184,22 @@ clear_quarantine "$DEST_EXIF"
 clear_quarantine "$DEST_CONFIG"
 clear_quarantine "$DEST_WF"
 
+# Remove the previous Sort Footage install so Finder does not show both.
+if [[ -e "$LEGACY_WF" ]]; then
+  rm -rf "$LEGACY_WF"
+fi
+if [[ -e "$LEGACY_BASE" ]]; then
+  rm -rf "$LEGACY_BASE"
+fi
+
 if [[ -x /System/Library/CoreServices/pbs ]]; then
   /System/Library/CoreServices/pbs -update >/dev/null 2>&1 || true
 fi
 
-show_success "Sort Footage is installed. In Finder, right-click a folder named dump and choose Quick Actions > Sort Footage.
+show_success "DJI Clip Organizer is installed. In Finder, right-click a folder named dump and choose Quick Actions > DJI Clip Organizer.
 
-If it does not appear, open System Settings > General > Login Items & Extensions, click the info button next to Finder, and turn on Sort Footage.
+If it does not appear, open System Settings > General > Login Items & Extensions, click the info button next to Finder, and turn on DJI Clip Organizer.
+
+If you previously installed Sort Footage, that Quick Action has been removed.
 
 You can close this window if it is no longer needed."

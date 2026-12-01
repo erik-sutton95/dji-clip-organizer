@@ -1,8 +1,9 @@
 #!/usr/bin/python3
-"""Sort dumped camera footage into <Month>/<fps>p/<profile>/ folders.
+"""Organize dumped DJI camera clips into <Month>/<fps>p/<profile>/ folders.
 
-Finder Quick Action helper. Requires ExifTool. No other third-party deps.
-Version: 1.0
+Finder Quick Action helper for DJI footage. Requires ExifTool. No other
+third-party deps.
+Version: 1.1
 """
 
 from __future__ import annotations
@@ -19,7 +20,9 @@ import traceback
 from collections import defaultdict
 from pathlib import Path
 
-VERSION = "1.0"
+VERSION = "1.1"
+
+APP_NAME = "DJI Clip Organizer"
 
 # Last-resort fixed locations after env, bundled copy, and PATH.
 EXIFTOOL_FALLBACKS = [
@@ -27,7 +30,7 @@ EXIFTOOL_FALLBACKS = [
     "/usr/local/bin/exiftool",
 ]
 
-HOME_LOG = Path.home() / "Library" / "Logs" / "FootageSorter.log"
+HOME_LOG = Path.home() / "Library" / "Logs" / "DJIClipOrganizer.log"
 
 VIDEO_EXT = {
     ".mp4",
@@ -66,7 +69,7 @@ PHOTO_EXT = {
 
 SIDECAR_EXT = {".lrf", ".srt", ".wav"}
 
-SKIP_NAMES = {".ds_store", ".sort-log.txt"}
+SKIP_NAMES = {".ds_store", ".sort-log.txt", ".dji-clip-organizer-log.txt"}
 
 DJI_NAME_RE = re.compile(
     r"DJI_(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})",
@@ -144,24 +147,31 @@ def find_exiftool(script_dir=None):
     """Locate exiftool.
 
     Search order:
-    1. FOOTAGE_SORTER_EXIFTOOL
+    1. DJI_CLIP_ORGANIZER_EXIFTOOL, then FOOTAGE_SORTER_EXIFTOOL
     2. Bundled copy next to this script
     3. Installer-written exiftool.path next to this script
-    4. PATH
-    5. /opt/homebrew/bin and /usr/local/bin
+    4. Legacy Sort Footage exiftool.path, if it is still present
+    5. PATH
+    6. /opt/homebrew/bin and /usr/local/bin
     """
     base = script_dir or _script_dir()
-    env = os.environ.get("FOOTAGE_SORTER_EXIFTOOL")
-    if env:
-        env = os.path.expanduser(env)
-        if _is_executable(env):
-            return env
+    for key in ("DJI_CLIP_ORGANIZER_EXIFTOOL", "FOOTAGE_SORTER_EXIFTOOL"):
+        env = os.environ.get(key)
+        if env:
+            env = os.path.expanduser(env)
+            if _is_executable(env):
+                return env
     for candidate in bundled_exiftool_paths(base):
         if _is_executable(candidate):
             return str(candidate)
     configured = _read_exiftool_config(base)
     if _is_executable(configured):
         return configured
+    legacy = Path.home() / "Library" / "Scripts" / "FootageSorter" / "exiftool.path"
+    if legacy.resolve() != (base / "exiftool.path").resolve():
+        configured = _read_exiftool_config(legacy.parent)
+        if _is_executable(configured):
+            return configured
     which = shutil.which("exiftool")
     if _is_executable(which):
         return which
@@ -204,7 +214,7 @@ class Logger:
         body = "\n".join(self.lines)
         if not body.endswith("\n"):
             body += "\n"
-        block = f"===== Sort Footage {VERSION}  {stamp} =====\n{body}\n"
+        block = f"===== {APP_NAME} {VERSION}  {stamp} =====\n{body}\n"
         targets = [HOME_LOG]
         targets.extend(sorted(self.dump_logs))
         for target in targets:
@@ -650,21 +660,21 @@ def format_summary(counts, unknown_names=None):
 def main(argv):
     log = Logger()
     if not argv:
-        message = "Select a dump folder, or files inside one, then run Sort Footage again."
+        message = f"Select a dump folder, or files inside one, then run {APP_NAME} again."
         log.log(message)
         log.flush()
-        notify("Sort Footage", message)
+        notify(APP_NAME, message)
         return 0
 
     exiftool = find_exiftool()
     if not exiftool:
         message = (
-            "ExifTool was not found. Reinstall Sort Footage (it includes "
+            f"ExifTool was not found. Reinstall {APP_NAME} (it includes "
             "ExifTool), or install ExifTool yourself and try again."
         )
         log.log(message)
         log.flush()
-        notify("Sort Footage", message, error=True)
+        notify(APP_NAME, message, error=True)
         return 1
 
     log.log(f"exiftool: {exiftool}")
@@ -676,7 +686,7 @@ def main(argv):
         log.log(f"ERROR collecting files: {exc}")
         log.log(traceback.format_exc())
         log.flush()
-        notify("Sort Footage", str(exc), error=True)
+        notify(APP_NAME, str(exc), error=True)
         return 1
 
     for raw in missing:
@@ -686,7 +696,7 @@ def main(argv):
         message = "No dump folder or files to sort."
         log.log(message)
         log.flush()
-        notify("Sort Footage", message)
+        notify(APP_NAME, message)
         return 0
 
     totals = {
@@ -701,9 +711,9 @@ def main(argv):
     try:
         for dest_root, job in jobs.items():
             for dump in job["dumps"]:
-                log.add_dump_log(dump / ".sort-log.txt")
+                log.add_dump_log(dump / ".dji-clip-organizer-log.txt")
             if not job["dumps"]:
-                log.add_dump_log(dest_root / ".sort-log.txt")
+                log.add_dump_log(dest_root / ".dji-clip-organizer-log.txt")
             counts = process_job(
                 dest_root,
                 job["files"],
@@ -718,16 +728,16 @@ def main(argv):
         log.log(f"ERROR: {exc}")
         log.log(traceback.format_exc())
         log.flush()
-        notify("Sort Footage", f"Sorting failed: {exc}", error=True)
+        notify(APP_NAME, f"Sorting failed: {exc}", error=True)
         return 1
 
     summary = format_summary(totals)
     log.log("RESULT  " + summary)
     log.flush()
     if totals["errors"]:
-        notify("Sort Footage", summary, error=True)
+        notify(APP_NAME, summary, error=True)
         return 1
-    notify("Sort Footage", summary)
+    notify(APP_NAME, summary)
     return 0
 
 
@@ -737,7 +747,7 @@ if __name__ == "__main__":
     except Exception as exc:
         # Last-resort alert so a crash is still visible from a Quick Action.
         try:
-            notify("Sort Footage", f"Sorting failed: {exc}", error=True)
+            notify(APP_NAME, f"Sorting failed: {exc}", error=True)
         except Exception:
             pass
         raise
