@@ -1,0 +1,12 @@
+SHA2-256(Image-ExifTool-13.64.tar.gz)= dcb9f6be1f6705ee826a92d1522e3fec1d0b3749cdc061b03c46873d5fe204fc
+SHA2-256(exiftool-13.64_32.zip)= 965455b189bb6ce629a7ee1aa164511ceb49f5bf147aa21e316d802acf499a35
+SHA2-256(exiftool-13.64_64.zip)= 72c29c44d1e860eebcaefa71692d979af9858fe9a6d7d791a5e7f1dac77804af
+SHA2-256(ExifTool-13.64.pkg)= 97bfed92509fde13b636754adeb95ef46a6f72fecaf38708c06dbd1dcb1c65a9
+SHA1(Image-ExifTool-13.64.tar.gz)= 8889ff75016e6161017cf0a4512a62fe55e620aa
+SHA1(exiftool-13.64_32.zip)= 4777f80f3e49bb4f62e3ffe569b22317094dce78
+SHA1(exiftool-13.64_64.zip)= f1f362586e35e08267beaaa8a4d08720ee5dd2fe
+SHA1(ExifTool-13.64.pkg)= 9dcca9de4f623353a6d04e87e86d63683d14d11f
+MD5 (Image-ExifTool-13.64.tar.gz) = 4a8ecea4d062e83e6b3bc2a35c789a48
+MD5 (exiftool-13.64_32.zip) = f391995ef39ac69e9f6ebf81e1192d99
+MD5 (exiftool-13.64_64.zip) = a4e9e47ec4dd3462e102ee5b671643ca
+MD5 (ExifTool-13.64.pkg) = e915e7d88d940067c243fd747a739e04

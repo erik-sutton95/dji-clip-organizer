@@ -1,0 +1,37 @@
+This directory contains a bundled copy of ExifTool, the official
+portable Perl distribution (Image-ExifTool).
+
+Product: Image-ExifTool 13.64
+Author: Phil Harvey
+Home page: https://exiftool.org/
+
+The file Image-ExifTool-13.64.tar.gz was downloaded from the
+SourceForge link published on exiftool.org (exiftool.org itself
+returned 404 for the tarball at packaging time, and the site notes
+that download links now point to SourceForge).
+
+Official SHA-256 from https://exiftool.org/checksums.txt:
+  dcb9f6be1f6705ee826a92d1522e3fec1d0b3749cdc061b03c46873d5fe204fc
+
+This copy was verified against that checksum before it was unpacked.
+A saved copy of the official checksums file is in
+checksums-exiftool.org.txt.
+
+Only the exiftool program and the lib/ directory are bundled here,
+plus this notice, the upstream README, and the official checksums
+file. The HTML docs, tests, and other distribution files are omitted.
+
+License (from the upstream README):
+
+  Copyright 2003-2026, Phil Harvey
+
+  This is free software; you can redistribute it and/or modify it under the
+  same terms as Perl itself (either the Perl Artistic License or GPL).
+
+The Perl Artistic License:
+  https://dev.perl.org/licenses/artistic.html
+The GNU General Public License:
+  https://www.gnu.org/licenses/gpl-license.html
+
+Sort Footage itself is separately licensed under the MIT License.
+See the LICENSE file at the root of this project.
