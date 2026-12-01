@@ -328,9 +328,10 @@ if [[ "$UNSIGNED" -eq 0 && -n "$APP_ID" ]] && command -v codesign >/dev/null 2>&
   fi
   signed_zip="${OUT_DIR}/${name}.zip"
   rm -f "$signed_zip"
-  # Keep extended attributes so Developer ID signatures on the .command
-  # files survive the zip. --noextattr would strip them.
-  (cd "$unzip_dir" && ditto -c -k --keepParent --norsrc "$name" "$signed_zip")
+  # Keep extended attributes (and the AppleDouble copy ditto stores in a
+  # zip) so Developer ID signatures on the .command files survive.
+  # --norsrc or --noextattr would strip those signatures.
+  (cd "$unzip_dir" && ditto -c -k --keepParent "$name" "$signed_zip")
   echo "Wrote signed zip $signed_zip"
 elif [[ "$UNSIGNED" -eq 0 ]]; then
   true
