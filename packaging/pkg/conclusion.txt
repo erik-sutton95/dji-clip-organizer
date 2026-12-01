@@ -1,0 +1,15 @@
+Sort Footage is installed.
+
+Enable the Quick Action if it does not already appear in Finder:
+
+1. Choose Apple menu > System Settings.
+2. Click General in the sidebar, then click Login Items & Extensions.
+   You may need to scroll down.
+3. In Extensions, click the info button next to Finder, turn on
+   Sort Footage, then click Done.
+
+You can also right-click a file in Finder, choose Quick Actions, click
+More, then choose Customize.
+
+To use it, put camera files in a folder named dump, then right-click
+that folder and choose Quick Actions > Sort Footage.

@@ -6,22 +6,19 @@ It reads the date, frame rate, and color profile from each clip and moves the fi
 
 Tested with DJI Osmo Pocket 4 Pro footage. Other cameras work when the needed metadata (or a DJI-style filename date) is present.
 
-This installer is not signed or notarized yet.
-
 ## Install
 
-1. Download `SortFootage-1.0.zip` from the latest release and unzip it.
-2. Open the `SortFootage-1.0` folder and double-click `Install Sort Footage`.
-3. The first time you open the installer, macOS may block it because it is not signed yet.
+1. Download `SortFootage-1.0.pkg` from the latest release.
+2. Double-click the package and follow the prompts. The installer puts the Quick Action, the sorter, and a bundled copy of ExifTool into your home Library folder. You do not need Terminal, Homebrew, or a separate ExifTool install.
+3. Enable the Quick Action:
 
-If macOS shows a warning, use one of these steps (from Apple's guidance on opening software from an unidentified developer):
+   1. Choose Apple menu > System Settings.
+   2. Click General in the sidebar, then click Login Items & Extensions. You may need to scroll down.
+   3. In Extensions, click the info button next to Finder, turn on Sort Footage, then click Done.
 
-- Right-click (or Control-click) `Install Sort Footage`, choose Open, then click Open.
-- Or try to open it once, then choose Apple menu > System Settings, click Privacy & Security in the sidebar, scroll down to Security, and click Open Anyway. Apple makes this button available for about an hour after you try to open the installer. Enter your password if asked. The warning may appear again; click Open.
+You can also start from Finder: right-click a file, choose Quick Actions, click More, then choose Customize. That opens the same Extensions settings.
 
-4. When installation finishes, a dialog confirms that Sort Footage is ready. You can close the Terminal window if one opened.
-
-The installer copies the sorter, a bundled copy of ExifTool, and the Finder Quick Action into your Library folder. It only removes the quarantine flag from the files it installs.
+On older versions of macOS, the list may be under System Settings > Privacy & Security > Extensions > Finder.
 
 ## Use it in Finder
 
@@ -35,15 +32,7 @@ You can also select files inside `dump` (instead of the folder itself) and run t
 
 ## If Sort Footage does not appear
 
-On current macOS, Apple keeps Finder Quick Actions here:
-
-1. Choose Apple menu > System Settings.
-2. Click General in the sidebar, then click Login Items & Extensions. You may need to scroll down.
-3. In Extensions, click the info button next to Finder, turn on Sort Footage, then click Done.
-
-You can also start from Finder: right-click a file, choose Quick Actions, click More, then choose Customize. That opens the same Extensions settings.
-
-On older versions of macOS, the list may be under System Settings > Privacy & Security > Extensions > Finder.
+Follow the enable steps in the Install section above. If Sort Footage is already turned on and still missing from Finder, log out and back in, or restart the Mac, then check the Extensions list again.
 
 ## What the folders look like
 
@@ -80,6 +69,18 @@ Unknown files, such as `notes.txt` in the example, stay in `dump`.
 - AppleDouble files (`._*`) and other dotfiles, including `.sort-log.txt`, are ignored.
 
 ## Advanced
+
+### Zip installer
+
+If you prefer the zip instead of the package:
+
+1. Download `SortFootage-1.0.zip` from the latest release and unzip it.
+2. Open the `SortFootage-1.0` folder and double-click `Install Sort Footage`.
+3. If macOS blocks it, right-click (or Control-click) `Install Sort Footage`, choose Open, then click Open. Or try to open it once, then choose Apple menu > System Settings, click Privacy & Security in the sidebar, scroll down to Security, and click Open Anyway. Apple makes this button available for about an hour after you try to open the installer. Enter your password if asked. The warning may appear again; click Open.
+
+4. When installation finishes, a dialog confirms that Sort Footage is ready. You can close the Terminal window if one opened.
+
+The zip installer copies the sorter, a bundled copy of ExifTool, and the Finder Quick Action into your Library folder. It only removes the quarantine flag from the files it installs.
 
 ### Terminal install
 
@@ -120,7 +121,7 @@ brew install exiftool
 
 ## Uninstall
 
-Double-click `Uninstall Sort Footage` in the release folder, or run `./uninstall.sh` from this repository.
+If you installed from the zip, double-click `Uninstall Sort Footage` in that folder. You can also run `./uninstall.sh` from a clone of this repository. That works for a package install too.
 
 That removes the Quick Action from `~/Library/Services/` and the sorter plus bundled ExifTool from `~/Library/Scripts/FootageSorter/`. Log files are left in place so you can keep a history of past sorts. You can delete `~/Library/Logs/FootageSorter.log` and any `dump/.sort-log.txt` files yourself if you want them gone.
 

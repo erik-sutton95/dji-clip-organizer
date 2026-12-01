@@ -1,0 +1,10 @@
+Sort Footage
+
+This package installs a Finder Quick Action that organizes camera clips
+you drop into a dump folder.
+
+It includes a bundled copy of ExifTool. You do not need Terminal,
+Homebrew, or a separate ExifTool install.
+
+The files are installed only for your user account, in your home
+Library folder.

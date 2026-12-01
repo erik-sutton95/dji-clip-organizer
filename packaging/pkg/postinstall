@@ -1,0 +1,88 @@
+#!/bin/bash
+# Finish a per-user Sort Footage package install.
+# Matches install.sh: chmod, exiftool.path, quarantine, logs dir, pbs.
+# $1 = package path, $2 = install destination (the user home for
+# CurrentUserHomeDirectory installs), $3 = target volume.
+set -euo pipefail
+
+dest="${2:-}"
+
+is_user_home() {
+  local path="$1"
+  [[ -n "$path" && -d "$path" && -d "$path/Library" ]] || return 1
+  case "$path" in
+    /var/root|/root|/private/var/root) return 1 ;;
+  esac
+  return 0
+}
+
+if ! is_user_home "$dest"; then
+  console_user="$(stat -f '%Su' /dev/console 2>/dev/null || true)"
+  if [[ -n "$console_user" && "$console_user" != "root" ]]; then
+    dest="$(/usr/bin/python3 -c 'import pwd,sys; print(pwd.getpwnam(sys.argv[1]).pw_dir)' "$console_user" 2>/dev/null || true)"
+  fi
+fi
+
+if ! is_user_home "$dest"; then
+  echo "Error: could not determine the user home for this install." >&2
+  exit 1
+fi
+
+base="${dest}/Library/Scripts/FootageSorter"
+wf="${dest}/Library/Services/Sort Footage.workflow"
+script="${base}/sort_footage.py"
+exiftool_bin="${base}/exiftool/exiftool"
+config="${base}/exiftool.path"
+
+if [[ ! -f "$script" ]]; then
+  echo "Error: sort_footage.py was not installed at $script" >&2
+  exit 1
+fi
+if [[ ! -f "$exiftool_bin" ]]; then
+  echo "Error: the bundled ExifTool was not installed at $exiftool_bin" >&2
+  exit 1
+fi
+if [[ ! -d "$wf" ]]; then
+  echo "Error: the Sort Footage Quick Action was not installed at $wf" >&2
+  exit 1
+fi
+
+chmod +x "$script"
+chmod +x "$exiftool_bin"
+
+if ! "$exiftool_bin" -ver >/dev/null 2>&1; then
+  echo "Error: the bundled ExifTool could not be run. macOS should provide Perl at /usr/bin/perl." >&2
+  exit 1
+fi
+
+mkdir -p "${dest}/Library/Logs"
+umask 022
+cat > "$config" <<CFG
+# Path chosen by the Sort Footage installer.
+# Override at runtime with the FOOTAGE_SORTER_EXIFTOOL environment variable.
+$exiftool_bin
+CFG
+
+clear_quarantine() {
+  local target="$1"
+  if ! command -v xattr >/dev/null 2>&1; then
+    return 0
+  fi
+  xattr -dr com.apple.quarantine "$target" >/dev/null 2>&1 || true
+}
+
+clear_quarantine "$script"
+clear_quarantine "${base}/exiftool"
+clear_quarantine "$config"
+clear_quarantine "$wf"
+
+if [[ -x /System/Library/CoreServices/pbs ]]; then
+  owner="$(stat -f '%Su' "$dest" 2>/dev/null || true)"
+  if [[ "$(id -u)" -eq 0 && -n "$owner" && "$owner" != "root" ]]; then
+    su -l "$owner" -c '/System/Library/CoreServices/pbs -update' >/dev/null 2>&1 || true
+  else
+    /System/Library/CoreServices/pbs -update >/dev/null 2>&1 || true
+  fi
+fi
+
+exit 0
