@@ -7,7 +7,7 @@
 #   ./scripts/make-signed-release.sh
 #
 # That signs the product with "Developer ID Installer", submits it with
-#   xcrun notarytool submit --keychain-profile footage-sorter --wait
+#   xcrun notarytool submit --keychain-profile noterizedapps --wait
 # and staples the ticket with
 #   xcrun stapler staple
 #
@@ -22,8 +22,9 @@
 #   FOOTAGE_SORTER_DIST              Output directory
 #   FOOTAGE_SORTER_INSTALLER_ID      pkgbuild/productbuild identity
 #   FOOTAGE_SORTER_APP_ID            codesign identity for .command files
-#   FOOTAGE_SORTER_NOTARY_PROFILE    notarytool keychain profile
-#                                    (default: footage-sorter)
+#   NOTARY_PROFILE                   notarytool keychain profile
+#                                    (default: noterizedapps).
+#                                    FOOTAGE_SORTER_NOTARY_PROFILE is also accepted.
 #   FOOTAGE_SORTER_UNSIGNED=1        Same as --unsigned
 #
 # Options:
@@ -38,7 +39,7 @@ Usage: make-signed-release.sh [--unsigned] [--skip-notarize] [--help]
 
 Build SortFootage-<version>.pkg for a per-user install that matches
 install.sh. The default path signs with Developer ID Installer, submits
-with notarytool (keychain profile footage-sorter), and staples the ticket.
+with notarytool (keychain profile noterizedapps), and staples the ticket.
 
   --unsigned        Build without signing or notarizing (for payload tests)
   --skip-notarize   Sign but do not submit to Apple or staple
@@ -99,7 +100,7 @@ PY
 identifier="com.footagesorter.sort-footage"
 default_installer_id="Developer ID Installer: Erik Sutton (4V4EGQ6LZA)"
 default_app_id="Developer ID Application: Erik Sutton (4V4EGQ6LZA)"
-notary_profile="${FOOTAGE_SORTER_NOTARY_PROFILE:-footage-sorter}"
+notary_profile="${NOTARY_PROFILE:-${FOOTAGE_SORTER_NOTARY_PROFILE:-noterizedapps}}"
 
 default_out=""
 if [[ -d /workspace/footage-sorter-dist || -w /workspace ]]; then
